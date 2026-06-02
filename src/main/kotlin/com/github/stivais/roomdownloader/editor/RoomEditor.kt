@@ -2,8 +2,8 @@ package com.github.stivais.roomdownloader.editor
 
 import com.github.stivais.RoomDownloader.mc
 import com.github.stivais.RoomDownloader.roomsFileMap
-import com.github.stivais.roomdownloader.scan.RoomDownload.scan
-import com.github.stivais.roomdownloader.scan.data.Segment
+import com.github.stivais.roomdownloader.download.RoomDownload.scan
+import com.github.stivais.roomdownloader.download.data.Segment
 import com.github.stivais.roomdownloader.utilities.IVec2
 import com.github.stivais.roomdownloader.utilities.imgui.imGuiScreen
 import imgui.ImGui

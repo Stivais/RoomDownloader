@@ -1,6 +1,6 @@
 package com.github.stivais.roomdownloader.utilities
 
-import com.github.stivais.roomdownloader.scan.data.RoomRotation
+import com.github.stivais.roomdownloader.download.data.RoomRotation
 import com.github.stivais.roomdownloader.utilities.BlockUtils.BLOCK_STATE_TO_ID
 import com.github.stivais.roomdownloader.utilities.BlockUtils.ID_TO_BLOCK_STATE
 import com.google.common.collect.ImmutableMultimap

@@ -2,7 +2,7 @@ package com.github.stivais.roomdownloader.editor
 
 import com.github.stivais.MinecraftExtension
 import com.github.stivais.RoomDownloader.mc
-import com.github.stivais.roomdownloader.scan.SavedRoom
+import com.github.stivais.roomdownloader.download.SavedRoom
 import com.github.stivais.roomdownloader.utilities.IVec2
 import com.github.stivais.roomdownloader.utilities.pasteArea
 import com.mojang.serialization.Lifecycle

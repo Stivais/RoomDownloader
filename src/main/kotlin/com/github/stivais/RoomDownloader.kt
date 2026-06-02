@@ -2,7 +2,6 @@ package com.github.stivais
 
 import com.github.stivais.roomdownloader.command.CommandRegistry
 import com.github.stivais.roomdownloader.editor.RoomEditor
-import com.github.stivais.roomdownloader.scan.RoomDownload
 import com.github.stivais.roomdownloader.utilities.BlockUtils
 import net.fabricmc.api.ClientModInitializer
 import net.minecraft.client.Minecraft

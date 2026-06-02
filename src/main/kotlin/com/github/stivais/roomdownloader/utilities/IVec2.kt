@@ -1,6 +1,6 @@
 package com.github.stivais.roomdownloader.utilities
 
-import com.github.stivais.roomdownloader.scan.data.RoomRotation
+import com.github.stivais.roomdownloader.download.data.RoomRotation
 
 @JvmInline
 value class IVec2 private constructor(val data: Long) {

@@ -1,4 +1,4 @@
-package com.github.stivais.roomdownloader.scan.data
+package com.github.stivais.roomdownloader.download.data
 
 import com.github.stivais.roomdownloader.utilities.IVec2
 

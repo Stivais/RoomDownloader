@@ -1,8 +1,8 @@
-package com.github.stivais.roomdownloader.scan
+package com.github.stivais.roomdownloader.download
 
-import com.github.stivais.roomdownloader.scan.data.Connector
-import com.github.stivais.roomdownloader.scan.data.RoomShape
-import com.github.stivais.roomdownloader.scan.data.Segment
+import com.github.stivais.roomdownloader.download.data.Connector
+import com.github.stivais.roomdownloader.download.data.RoomShape
+import com.github.stivais.roomdownloader.download.data.Segment
 import com.github.stivais.roomdownloader.utilities.BlockData
 import com.github.stivais.roomdownloader.utilities.IVec2
 import com.github.stivais.roomdownloader.utilities.SkullData

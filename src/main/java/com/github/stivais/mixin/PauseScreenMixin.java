@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import static com.github.stivais.roomdownloader.editor.RoomEditor.onSaveButtonPress;
 import static com.github.stivais.roomdownloader.editor.RoomEditor.openRoomSelector;
-import static com.github.stivais.roomdownloader.scan.RoomDownload.downloadRoom;
+import static com.github.stivais.roomdownloader.download.RoomDownload.downloadRoom;
 import static net.minecraft.network.chat.Component.literal;
 
 @Mixin(PauseScreen.class)

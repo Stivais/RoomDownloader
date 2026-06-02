@@ -1,4 +1,4 @@
-package com.github.stivais.roomdownloader.scan.data
+package com.github.stivais.roomdownloader.download.data
 
 enum class RoomShape {
     OneByOne,         // Fairy room, doors can vary
