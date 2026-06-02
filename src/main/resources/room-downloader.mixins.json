@@ -1,0 +1,17 @@
+{
+  "required": true,
+  "package": "com.github.stivais.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "overwrites": {
+    "requireAnnotations": true
+  },
+  "client": [
+    "GameRendererMixin",
+    "MinecraftMixin",
+    "PauseScreenMixin",
+    "TitleScreenMixin"
+  ]
+}
