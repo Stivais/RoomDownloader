@@ -1,5 +1,6 @@
 package com.github.stivais.mixin;
 
+import com.github.stivais.roomdownloader.editor.RoomEditor;
 import com.github.stivais.roomdownloader.editor.RoomServer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
@@ -11,9 +12,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import static com.github.stivais.roomdownloader.editor.RoomEditor.onSaveButtonPress;
-import static com.github.stivais.roomdownloader.editor.RoomEditor.openRoomSelector;
 import static com.github.stivais.roomdownloader.download.RoomDownload.downloadRoom;
+import static com.github.stivais.roomdownloader.editor.RoomEditor.openRoomSelector;
 import static net.minecraft.network.chat.Component.literal;
 
 @Mixin(PauseScreen.class)
@@ -34,7 +34,13 @@ public class PauseScreenMixin extends Screen {
             button1 = Button.builder(literal("Change Room"), b -> openRoomSelector())
                     .bounds(xPos, yPos, 200, 20)
                     .build();
-            button2 = Button.builder(literal("Save Room"), b -> onSaveButtonPress())
+            button2 = Button.builder(literal("Save Room Changes"), b -> {
+                        minecraft.setScreen(null);
+                        var editor = RoomEditor.getInstance();
+                        if (editor != null) {
+                            editor.save();
+                        }
+                    })
                     .bounds(xPos, yPos + 24, 200, 20)
                     .build();
         } else {

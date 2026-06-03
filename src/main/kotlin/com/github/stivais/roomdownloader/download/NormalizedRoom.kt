@@ -4,9 +4,8 @@ import com.github.stivais.roomdownloader.download.data.Connector
 import com.github.stivais.roomdownloader.download.data.Segment
 import com.github.stivais.roomdownloader.utilities.BlockData
 import com.github.stivais.roomdownloader.utilities.IVec2
-import com.github.stivais.roomdownloader.utilities.copyArea
-import net.minecraft.client.multiplayer.ClientLevel
 import net.minecraft.core.BlockPos
+import net.minecraft.world.level.Level
 
 data class NormalizedRoom(
     val segments: Map<Segment, Segment>,
@@ -14,10 +13,10 @@ data class NormalizedRoom(
     val center: IVec2?,
     val original: ScannedRoom,
 ) {
-    fun toSaved(level: ClientLevel, name: String, ignoreDoors: Boolean): SavedRoom {
+    fun toSaved(level: Level, name: String, ignoreDoors: Boolean): SavedRoom {
         val savedSegments: HashMap<Segment, BlockData> = hashMapOf()
         val savedConnectors: HashMap<Connector, BlockData> = hashMapOf()
-        var savedCenter: Pair<IVec2, BlockData>? = null
+        var savedCenter: Center? = null
 
         val shape = original.shape
         val reverse = original.rotation.reverse()
@@ -33,7 +32,7 @@ data class NormalizedRoom(
             val segmentCenter = (original.position - 6) * 32 + 7
             val min = BlockPos(segmentCenter.x - 15, minY, segmentCenter.z - 15)
             val max = BlockPos(segmentCenter.x + 15, maxY, segmentCenter.z + 15)
-            val data = copyArea(level, min, max, reverse)
+            val data = BlockData.fromArea(level, min, max, reverse)
             savedSegments[segment] = data
         }
 
@@ -43,16 +42,15 @@ data class NormalizedRoom(
             val connectorCenter = (original.minPosition() - 6) * 32 + 7 + (offset * 16)
             val min = BlockPos(connectorCenter.x - flipped.x * 15, minY, connectorCenter.z - flipped.z * 15)
             val max = BlockPos(connectorCenter.x + flipped.x * 15, maxY, connectorCenter.z + flipped.z * 15)
-            val data = copyArea(level, min, max, reverse)
+            val data = BlockData.fromArea(level, min, max, reverse)
             savedConnectors[connector] = data
         }
 
-        // don't
         original.center?.let { position ->
             val (x, z) = (position - 6) * 32 - 9
             val min = BlockPos(x, minY, z)
             val max = BlockPos(x, maxY, z)
-            savedCenter = center!! to copyArea(level, min, max, reverse)
+            savedCenter = Center(center!!, BlockData.fromArea(level, min, max, reverse))
         }
 
         return SavedRoom(
@@ -62,7 +60,8 @@ data class NormalizedRoom(
             height = original.height,
             segments = savedSegments,
             connectors = savedConnectors,
-            center = savedCenter
+            center = savedCenter,
+            secrets = null
         )
     }
 }

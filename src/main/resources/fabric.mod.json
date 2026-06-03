@@ -17,7 +17,7 @@
 	"entrypoints": {
 		"client": [
 			{
-				"value": "com.github.stivais.RoomDownloader",
+				"value": "com.github.stivais.roomdownloader.RoomDownloader",
 				"adapter": "kotlin"
 			}
 		]

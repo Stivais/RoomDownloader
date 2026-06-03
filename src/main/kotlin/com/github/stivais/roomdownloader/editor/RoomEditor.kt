@@ -1,22 +1,37 @@
 package com.github.stivais.roomdownloader.editor
 
-import com.github.stivais.RoomDownloader.mc
-import com.github.stivais.RoomDownloader.roomsFileMap
-import com.github.stivais.roomdownloader.download.RoomDownload.scan
-import com.github.stivais.roomdownloader.download.data.Segment
-import com.github.stivais.roomdownloader.utilities.IVec2
+import com.github.stivais.roomdownloader.RoomDownloader.mc
+import com.github.stivais.roomdownloader.RoomDownloader.roomsFileMap
+import com.github.stivais.roomdownloader.command.CommandRegistry.commodore
+import com.github.stivais.roomdownloader.download.data.RoomRotation
+import com.github.stivais.roomdownloader.editor.secrets.*
 import com.github.stivais.roomdownloader.utilities.imgui.imGuiScreen
+import com.github.stivais.roomdownloader.utilities.render.Renderer.drawBoxFilled
+import com.github.stivais.roomdownloader.utilities.render.Renderer.drawBoxOutline
 import imgui.ImGui
 import imgui.flag.ImGuiCond
 import imgui.flag.ImGuiWindowFlags
-import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents
+import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents
 import net.minecraft.client.gui.screens.TitleScreen
-import net.minecraft.core.BlockPos
 import net.minecraft.network.chat.Component
+import net.minecraft.world.level.BlockGetter
+import net.minecraft.world.level.ClipBlockStateContext
+import java.awt.Color
 import java.nio.file.Path
-import kotlin.io.path.writeText
 
 object RoomEditor {
+
+    fun openEditor(path: Path) {
+        mc.level?.disconnect(Component.empty())
+        getInstance()?.halt(true)
+        mc.setScreen(TitleScreen())
+        RoomServer.startServer(path)
+    }
+
+    @JvmStatic
+    fun getInstance(): RoomServer? {
+        return mc.singleplayerServer as? RoomServer
+    }
 
     @JvmStatic
     fun openRoomSelector() {
@@ -47,67 +62,98 @@ object RoomEditor {
         })
     }
 
-    @JvmStatic
-    fun onSaveButtonPress() {
-        mc.setScreen(null)
-        // button only appears when in a room server, but if it somehow leaks IDK bro
-        val server = roomServer() ?: return
-        val level = mc.level ?: return
-        val scan = scan(level, IVec2(-12, -12)) ?: return
-        val saved = scan.normalize().toSaved(level, server.room.name, true)
-        server.roomPath.writeText(saved.serialize())
-    }
-
     fun init() {
-        // scuffed workaround, but if u don't do this the player spawns on the roof
-        ServerPlayConnectionEvents.JOIN.register { handler, _, server ->
-            if (server !is RoomServer) {
-                return@register
+        commodore("addsecret") {
+            literal("bat").runs {
+                val editor = getInstance() ?: return@runs
+                val player = mc.player ?: return@runs
+                val position = player.blockPosition().offset(200, 0, 200)
+                editor.secrets[position] = Bat(position)
             }
-
-            // pointless to spawn in empty world
-            if (server.room.segments.isEmpty()) {
-                handler.disconnect(Component.literal("World is empty"))
+            literal("chest").runs {
+                val editor = getInstance() ?: return@runs
+                val player = mc.player ?: return@runs
+                val position = player.blockPosition().offset(200, 0, 200)
+                editor.secrets[position] = Chest(RoomRotation.None, position)
             }
+            literal("essence").runs {
+                val editor = getInstance() ?: return@runs
+                val player = mc.player ?: return@runs
+                val position = player.blockPosition().offset(200, 0, 200)
+                editor.secrets[position] = Essence(rotation = 0, position)
+            }
+            literal("item").runs {
+                val editor = getInstance() ?: return@runs
+                val player = mc.player ?: return@runs
+                val position = player.blockPosition().offset(200, 0, 200)
+                editor.secrets[position] = Item(position)
+            }
+        }
 
-            val level = server.level() ?: return@register
+        WorldRenderEvents.BEFORE_ENTITIES.register { context ->
+            val editor = getInstance() ?: return@register
+            val matrices = context.matrices()
+            val cam = context.gameRenderer().mainCamera.position()
 
-            val spawnOptions = arrayListOf<Pair<IVec2, Float>>()
-            for ((segment, _) in server.room.segments) {
-                val center = (segment.position - 6) * 32 + 7
-
-                val directions = listOf(
-                    IVec2(0, -1) to 0f,
-                    IVec2(1, 0) to 90f,
-                    IVec2(0, 1) to 180f,
-                    IVec2(-1, 0) to -90f,
+            for (secret in editor.secrets.values) {
+                matrices.pushPose()
+                matrices.translate(
+                    secret.position.x - cam.x - 200f,
+                    secret.position.y - cam.y,
+                    secret.position.z - cam.z - 200f,
                 )
 
-                for ((offset, yaw) in directions) {
-                    if (!server.room.segments.containsKey(Segment(segment.position + offset))) {
-                        // fallback, mainly for 1x1s
-                        val targetSpawnPos = center + offset * 11
+                secret.render(context)
 
-                        val block1 = level.getBlockState(BlockPos(targetSpawnPos.x, 69, targetSpawnPos.z)).isAir
-                        val block2 = level.getBlockState(BlockPos(targetSpawnPos.x, 70, targetSpawnPos.z)).isAir
-                        if (block1 && block2) spawnOptions.add(targetSpawnPos to yaw)
+                drawBoxOutline(
+                    context,
+                    color = Color.GREEN,
+                    lineWidth = 2f
+                )
+
+                when (val condition = secret.spawnCondition) {
+                    is SpawnCondition.EnterArea -> {
+                        val w = condition.width / 2f
+                        val h = condition.height / 2f
+
+                        drawBoxFilled(
+                            context,
+                            -w, -h, -w,
+                            w, h, w,
+                            color = Color(0, 255, 0, 50)
+                        )
                     }
+                    else -> {}
                 }
+
+                matrices.popPose()
             }
-            val (spawn, yaw) = spawnOptions.random()
-            handler.player.connection.teleport(spawn.x.toDouble() + 0.5, 69.0, spawn.z.toDouble() + 0.5, yaw, 0f)
         }
     }
 
-    fun openEditor(path: Path) {
-        mc.level?.disconnect(Component.empty())
-        roomServer()?.halt(true)
-        mc.setScreen(TitleScreen())
-        RoomServer.startServer(path)
-    }
+    @JvmStatic
+    fun onRightClick(): Boolean {
+        val editor = getInstance() ?: return false
+        val player = mc.player ?: return false
+        val start = player.eyePosition
+        val end = start.add(player.forward.multiply(10.0, 10.0, 10.0))
 
-    fun roomServer(): RoomServer? {
-        return mc.singleplayerServer as? RoomServer
+        // maybe not let right-clicking through wall, but then again its convenient
+        val context = ClipBlockStateContext(start, end) {
+            false
+        }
+
+        return BlockGetter.traverseBlocks(
+            context.from, context.to, context, { _, position ->
+                val secret = editor.getSecret(position)
+                if (secret != null) {
+                    mc.setScreen(secret.edit())
+                    true
+                } else null
+            }
+        ) {
+            false
+        }
     }
 }
 

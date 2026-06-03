@@ -1,5 +1,8 @@
 package com.github.stivais.roomdownloader.download.data
 
+import kotlinx.serialization.Serializable
+
+@Serializable
 enum class RoomShape {
     OneByOne,         // Fairy room, doors can vary
     OneByOneEnd,      // A dead end, only one door

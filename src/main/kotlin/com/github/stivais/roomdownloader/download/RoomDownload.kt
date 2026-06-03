@@ -1,11 +1,11 @@
 package com.github.stivais.roomdownloader.download
 
-import com.github.stivais.RoomDownloader.completeRoomDir
-import com.github.stivais.RoomDownloader.incompleteRoomDir
-import com.github.stivais.RoomDownloader.logger
-import com.github.stivais.RoomDownloader.mc
-import com.github.stivais.RoomDownloader.modMessage
-import com.github.stivais.RoomDownloader.roomsFileMap
+import com.github.stivais.roomdownloader.RoomDownloader.completeRoomDir
+import com.github.stivais.roomdownloader.RoomDownloader.incompleteRoomDir
+import com.github.stivais.roomdownloader.RoomDownloader.logger
+import com.github.stivais.roomdownloader.RoomDownloader.mc
+import com.github.stivais.roomdownloader.RoomDownloader.modMessage
+import com.github.stivais.roomdownloader.RoomDownloader.roomsFileMap
 import com.github.stivais.roomdownloader.download.data.Connector
 import com.github.stivais.roomdownloader.download.data.RoomShape
 import com.github.stivais.roomdownloader.download.data.Segment
@@ -18,8 +18,8 @@ import imgui.type.ImBoolean
 import imgui.type.ImInt
 import imgui.type.ImString
 import net.minecraft.client.gui.screens.Screen
-import net.minecraft.client.multiplayer.ClientLevel
 import net.minecraft.core.BlockPos
+import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.Blocks
 import java.io.File
 import java.nio.file.Path
@@ -31,11 +31,11 @@ object RoomDownload {
         // probably not optimal to get this every time its opened, but its also effort to keep track
         val paths = roomsFileMap(complete = false)[shape.key()]!!
 
-        // no point in giving option to merge if nothing to merge with
+        // 0 = choose download or merge
+        // 1 = download
+        // 2 = merge
         val option = ImInt(if (paths.isEmpty()) 1 else 0)
         val nameInput = ImString(30)
-//        val excludeDoors = ImBoolean(true)
-
         val overwrite = ImBoolean(false)
         var mergeFile: Pair<String, Path>? = null
 
@@ -71,13 +71,6 @@ object RoomDownload {
                         ImGui.setNextItemWidth(300f)
                         ImGui.inputText("Name", nameInput)
                         ImGui.spacing()
-
-//                        if (room.shape.segments() != 1) {
-//                            ImGui.checkbox("Exclude segments with doors", excludeDoors)
-//                            ImGui.spacing()
-//                        } else {
-//                            excludeDoors.set(false)
-//                        }
 
                         val fileName = "${nameInput.get()},${shape.key()}.json"
                         val shouldDisable = nameInput.isEmpty || paths.any { (_, path) -> path.fileName.toString() == fileName }
@@ -196,7 +189,7 @@ object RoomDownload {
         }
     }
 
-    fun scan(level: ClientLevel, position: IVec2): ScannedRoom? {
+    fun scan(level: Level, position: IVec2): ScannedRoom? {
         val rowEven = position.x % 2 == 0
         val columnEven = position.z % 2 == 0
         if (!rowEven || !columnEven) return null
@@ -247,7 +240,7 @@ object RoomDownload {
         return room
     }
 
-    fun scanSegment(level: ClientLevel, room: ScannedRoom, position: IVec2) {
+    fun scanSegment(level: Level, room: ScannedRoom, position: IVec2) {
         if (room.segments.containsKey(Segment(position))) {
             return
         }

@@ -1,8 +1,8 @@
-package com.github.stivais
+package com.github.stivais.roomdownloader
 
 import com.github.stivais.roomdownloader.command.CommandRegistry
 import com.github.stivais.roomdownloader.editor.RoomEditor
-import com.github.stivais.roomdownloader.utilities.BlockUtils
+import com.github.stivais.roomdownloader.utilities.BlockData
 import net.fabricmc.api.ClientModInitializer
 import net.minecraft.client.Minecraft
 import net.minecraft.network.chat.Component
@@ -37,7 +37,7 @@ object RoomDownloader : ClientModInitializer {
 
     override fun onInitializeClient() {
         RoomEditor.init()
-        BlockUtils.init()
+        BlockData.init()
         CommandRegistry.registerCommands()
     }
 

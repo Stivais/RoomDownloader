@@ -1,7 +1,9 @@
 package com.github.stivais.roomdownloader.download.data
 
+import kotlinx.serialization.Serializable
 import net.minecraft.world.level.block.Rotation
 
+@Serializable
 enum class RoomRotation {
     None,
     Clockwise90,

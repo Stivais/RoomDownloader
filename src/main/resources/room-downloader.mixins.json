@@ -10,6 +10,7 @@
   },
   "client": [
     "GameRendererMixin",
+    "KeyMappingMixin",
     "MinecraftMixin",
     "PauseScreenMixin",
     "TitleScreenMixin"

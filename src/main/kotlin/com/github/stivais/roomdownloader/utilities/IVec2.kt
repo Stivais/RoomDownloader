@@ -1,8 +1,16 @@
 package com.github.stivais.roomdownloader.utilities
 
 import com.github.stivais.roomdownloader.download.data.RoomRotation
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.descriptors.PrimitiveKind
+import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
+import kotlinx.serialization.descriptors.SerialDescriptor
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
 
 @JvmInline
+@Serializable(with = IVec2.Serializer::class)
 value class IVec2 private constructor(val data: Long) {
 
     constructor(x: Int, z: Int) : this(
@@ -72,14 +80,28 @@ value class IVec2 private constructor(val data: Long) {
         return when (rotation) {
             RoomRotation.None -> this
             RoomRotation.Clockwise90 -> this.flip() * IVec2(-1, 1)
-            RoomRotation.Clockwise180 ->  this * IVec2(-1, -1)
-            RoomRotation.CounterClockwise90 ->  this.flip() * IVec2(1, -1)
+            RoomRotation.Clockwise180 -> this * IVec2(-1, -1)
+            RoomRotation.CounterClockwise90 -> this.flip() * IVec2(1, -1)
         }
     }
 
     companion object {
         val X: IVec2 = IVec2(1, 0)
         val Z: IVec2 = IVec2(0, 1)
+    }
+
+    object Serializer : KSerializer<IVec2> {
+
+        override val descriptor: SerialDescriptor = PrimitiveSerialDescriptor("IVec2", PrimitiveKind.STRING)
+
+        override fun serialize(encoder: Encoder, value: IVec2) {
+            encoder.encodeString("${value.x},${value.z}")
+        }
+
+        override fun deserialize(decoder: Decoder): IVec2 {
+            val (x, z) = decoder.decodeString().split(',')
+            return IVec2(x.toInt(), z.toInt())
+        }
     }
 }
 
