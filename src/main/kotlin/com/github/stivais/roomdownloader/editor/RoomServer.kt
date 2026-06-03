@@ -2,6 +2,7 @@ package com.github.stivais.roomdownloader.editor
 
 import com.github.stivais.MinecraftExtension
 import com.github.stivais.roomdownloader.RoomDownloader.mc
+import com.github.stivais.roomdownloader.RoomDownloader.modMessage
 import com.github.stivais.roomdownloader.download.RoomDownload.scan
 import com.github.stivais.roomdownloader.download.SavedRoom
 import com.github.stivais.roomdownloader.download.data.Segment
@@ -236,6 +237,17 @@ class RoomServer(
                 }
                 val (spawn, yaw) = spawnOptions.random()
                 handler.player.connection.teleport(spawn.x.toDouble() + 0.5, 69.0, spawn.z.toDouble() + 0.5, yaw, 0f)
+
+                // usage message
+                if (!RoomEditor.sentHelpMessage) {
+                    RoomEditor.sentHelpMessage = true
+                    modMessage("Commands:")
+                    modMessage("- /addsecret")
+                    modMessage("")
+                    modMessage("Right click on secrets to configure them")
+                    modMessage("Make sure to save changes inside the pause menu.")
+                    modMessage("(This includes changes to blocks)")
+                }
             }
         }
     }

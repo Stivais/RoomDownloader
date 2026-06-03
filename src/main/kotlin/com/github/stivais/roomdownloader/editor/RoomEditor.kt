@@ -21,6 +21,8 @@ import java.nio.file.Path
 
 object RoomEditor {
 
+    var sentHelpMessage: Boolean = false
+
     fun openEditor(path: Path) {
         mc.level?.disconnect(Component.empty())
         getInstance()?.halt(true)
